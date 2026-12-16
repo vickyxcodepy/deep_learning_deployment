@@ -1,48 +1,66 @@
-# import librairies
+# 1. Import Libraries
 
 import streamlit as st
 import tensorflow as tf
 import numpy as np
-from PIL import,imageOps
+from PIL import Image, ImageOps
 
-#load trained CNN model
 
-model =tf.keras.models.load_model("mnist_cnn.keras")
-#create webapplication
+# 2. Load Trained CNN Model
+
+model = tf.keras.models.load_model("mnist_cnn.keras")
+
+
+# 3. Create Web Application
+
 st.title("MNIST Digit Classifier")
+
 st.write("Upload a handwritten digit image")
 
-#Upload image
-upload_file =st.file_uploader(
-    "Upload Image",
-    type=["jpg","jpeg","png"]
 
+# 4. Upload Image
+
+uploaded_file = st.file_uploader(
+    "Upload Image",
+    type=["png", "jpg", "jpeg"]
 )
 
-#process upload image
 
-if upload_file is not Non:
-  image = image.open(upload_file).convert("L")
-  st.image(image,caption="Uploaded Image")
-  image= image.resize((28,28))
+# 5. Process Uploaded Image
 
-  #convert image to array
-image_array = 255-image_array
+if uploaded_file is not None:
 
-#normalize image
+    image = Image.open(uploaded_file).convert("L")
 
-image_array=image_arrry/255.0
+    st.image(image, caption="Uploaded Image")
 
-#reshape image
-image_array=image_array.reshape(1,28,28,1)
+    # Resize Image
+    image = image.resize((28, 28))
 
-#predict image
+    # Convert Image to Array
+    image_array = np.array(image)
 
-prediction=model.predict(image_array)
-predict_digit=np.argmax(prediction)*100
+    # Invert white paper with dark handwriting
+    image_array = 255 - image_array
 
-#display result
+    # Normalize Image
+    image_array = image_array / 255.0
 
-st.success(f"Predict Digit: {predict_digit}")
+    # Reshape Image
+    image_array = image_array.reshape(1, 28, 28, 1)
 
-st.write(f"Confidence: {Confidence:.2f}%")
+
+    # 6. Predict Image
+
+    prediction = model.predict(image_array)
+
+    predicted_digit = np.argmax(prediction)
+
+    confidence = np.max(prediction) * 100
+
+
+    # 7. Display Result
+
+    st.success(f"Predicted Digit: {predicted_digit}")
+
+    st.write(f"Confidence: {confidence:.2f}%")
